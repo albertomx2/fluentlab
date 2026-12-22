@@ -1,32 +1,34 @@
 # FluentLab
 
-Proyecto personal para practicar inglés con gramática graduada, vocabulario propio y tarjetas de repaso. Este repositorio muestra el código del proyecto: **no es un servicio público ni un despliegue de producción**. No incluye datos personales, corpus reales ni direcciones de una instalación privada.
+> AI-assisted English practice, vocabulary and spaced review · Personal learning project
 
-## Funcionalidades
+FluentLab helps learners practise graded English grammar, build a personal vocabulary corpus and review flashcards. This repository publishes the project code, **not a public service or production deployment**. It contains no personal data, real vocabulary corpus or private deployment addresses.
 
-- Nivel de trabajo B1, B2, C1 y C2.
-- Zero, first, second y third conditional; mixed conditionals en ambas direcciones; inversión y construcciones avanzadas.
-- Ejercicios de completar, identificar, transformar y distinguir el tiempo de la condición y del resultado, con corrección y explicación.
-- Corpus de palabras y expresiones: admite `to whisk`, phrasal verbs, idioms y collocations.
-- Definiciones, pronunciación cuando está disponible, ejemplos y clasificación gramatical.
-- Enriquecimiento mediante Ollama, práctica de vocabulario y tarjetas con programación sencilla de repasos.
-- Estadísticas y algunas plantillas de gramática que incorporan vocabulario del corpus.
+## Features
 
-Los niveles CEFR son estimaciones orientativas, no una certificación. La IA puede equivocarse. El banco de ejercicios es limitado y necesita revisión pedagógica; no se generan lecciones ilimitadas.
+- B1, B2, C1 and C2 practice levels.
+- Zero, first, second and third conditionals; both directions of mixed conditionals; inversion and advanced constructions.
+- Completion, identification, transformation and tense-discrimination exercises with answers and explanations.
+- Vocabulary corpus supporting individual words, infinitives, phrasal verbs, idioms and collocations.
+- Definitions, pronunciation when available, examples and grammatical classification.
+- Ollama-powered enrichment, vocabulary practice and basic spaced flashcard scheduling.
+- Statistics and selected grammar templates integrating corpus vocabulary.
 
-## Arquitectura
+CEFR levels are indicative estimates, not certification. AI output can be inaccurate. The exercise bank is finite and needs pedagogical review.
 
-| Componente | Tecnología | Función |
+## Architecture
+
+| Component | Technology | Role |
 |---|---|---|
-| Interfaz | HTML, CSS y JavaScript | Lecciones, corpus y tarjetas |
-| Aplicación | Python 3.13 + FastAPI | API, corrección y archivos estáticos |
-| Persistencia | SQLite | Vocabulario, intentos y progreso |
-| IA local | Ollama + `qwen2.5:1.5b` | Clasificación, definición y ejemplo |
-| Fuentes externas | Free Dictionary API y Datamuse | Información léxica y frecuencia |
+| Interface | HTML, CSS, JavaScript | Lessons, corpus and flashcards |
+| Application | Python 3.13 + FastAPI | API, correction and static assets |
+| Persistence | SQLite | Vocabulary, attempts and progress |
+| Local AI | Ollama + `qwen2.5:1.5b` | Classification, definitions and examples |
+| External sources | Free Dictionary API, Datamuse | Lexical information and frequency |
 
-## Probar localmente
+## Run locally
 
-Necesitas Docker con Docker Compose y conexión a Internet para descargar las imágenes, dependencias y el modelo inicial.
+Requires Docker, Docker Compose and Internet access for the initial images, dependencies and model download.
 
 ```bash
 git clone https://github.com/albertomx2/fluentlab.git
@@ -36,7 +38,7 @@ docker compose up -d --build
 docker compose logs -f model-init
 ```
 
-Abre [http://localhost:8082](http://localhost:8082). El puerto se vincula solo a `127.0.0.1`. Es normal que `model-init` termine tras descargar el modelo. Mientras no esté disponible, la aplicación puede utilizar el respaldo del diccionario.
+Open [http://localhost:8082](http://localhost:8082). The port binds to `127.0.0.1` only. It is normal for `model-init` to exit after downloading the model. Until inference becomes available, the application may use the dictionary fallback.
 
 ```bash
 docker compose ps
@@ -44,13 +46,13 @@ docker compose logs --tail=50 fluentlab
 curl http://localhost:8082/api/ai/status
 ```
 
-`OLLAMA_URL` y `OLLAMA_MODEL` se definen en `compose.yml`. Si cambias el modelo, cambia también la descarga de `model-init`. Ollama no publica su puerto al host. La velocidad de inferencia depende de CPU, RAM y GPU; la interfaz no requiere GPU.
+`OLLAMA_URL` and `OLLAMA_MODEL` are defined in `compose.yml`. When changing the model, update the `model-init` download too. Ollama does not publish its port to the host. Inference speed depends on CPU, RAM and GPU; the interface does not require a GPU.
 
-## Datos y backups
+## Data and backups
 
-`fluentlab_data` guarda SQLite en `/data/english-lab.db`; `fluentlab_models` contiene los modelos. Git excluye bases de datos, backups y archivos de entorno.
+`fluentlab_data` stores SQLite at `/data/english-lab.db`; `fluentlab_models` stores models. Git excludes database files, backups and environment files.
 
-Para copiar SQLite sin escrituras concurrentes:
+To copy SQLite without concurrent writes:
 
 ```bash
 docker compose stop fluentlab
@@ -58,19 +60,19 @@ docker compose cp fluentlab:/data/english-lab.db ./fluentlab-backup.db
 docker compose start fluentlab
 ```
 
-Guarda la copia fuera del equipo y comprueba su recuperación. `docker compose down` conserva los volúmenes; **`docker compose down -v` borra los datos**.
+Store backups off-device and verify restoration. `docker compose down` preserves volumes; **`docker compose down -v` deletes data**.
 
-## Privacidad y límites de seguridad
+## Privacy and security
 
-Esta versión **no tiene autenticación ni separación entre usuarios**. Todos los visitantes comparten el corpus y pueden modificarlo. No la expongas a Internet con datos reales sin desarrollar control de acceso. Publicar este código no publica una instalación privada; no hay una demo enlazada ni despliegue automático.
+This version **has no authentication or user isolation**. Visitors share and can change the same corpus. Do not expose it to the Internet with real data before implementing access control. Publishing the source does not publish a private installation; there is no linked demo or automatic deployment.
 
-Aunque la inferencia sea local, **no es una aplicación completamente offline**: las consultas de vocabulario se envían a Free Dictionary API y Datamuse; la interfaz también carga fuentes desde Google Fonts. No introduzcas información confidencial sin revisar estas conexiones.
+Local inference does **not** make this a fully offline application: vocabulary requests use Free Dictionary API and Datamuse, and the interface loads Google Fonts. Do not enter confidential information without reviewing those connections.
 
-Consulta [SECURITY.md](SECURITY.md) para comunicar fallos sensibles.
+See [SECURITY.md](SECURITY.md) for sensitive vulnerability reporting.
 
-## Desarrollo
+## Development
 
-`LESSONS` y `EXERCISES`, en `app.py`, contienen las lecciones y ejercicios. Mantén identificadores únicos y verifica niveles, fórmulas y respuestas.
+`LESSONS` and `EXERCISES` in `app.py` define lessons and exercises. Keep identifiers unique and verify levels, formulas and answers.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -78,20 +80,19 @@ python -m compileall -q app.py
 node --check static/app.js
 ```
 
-Las pruebas actuales comprueban el banco estático, no toda la interfaz ni la inferencia. Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+Current tests cover the static exercise bank, not the entire interface or inference pipeline. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Siguientes mejoras
+## Roadmap
 
-- Autenticación y perfiles independientes.
-- Más ejercicios y revisión pedagógica de los niveles.
-- Exportación/importación del corpus y edición de resultados de IA.
-- Pruebas de integración y dependencias de contenedor fijadas por versión o digest.
+- Authentication and independent profiles.
+- More exercises and pedagogical review of levels.
+- Corpus export/import and editable AI results.
+- Integration testing and pinned container dependency versions or digests.
 
-## Créditos y licencia
+## Credits and licensing
 
-Se han [rescatado ideas del antiguo English Trainer](docs/english-trainer-ideas.md)
-para futuras mejoras. Son propuestas documentadas, no funcionalidades ya integradas.
+[Ideas recovered from the earlier English Trainer](docs/english-trainer-ideas.md) are documented for future work, not implemented features.
 
-[Free Dictionary API](https://dictionaryapi.dev/), [Datamuse](https://www.datamuse.com/api/) y [Ollama](https://github.com/ollama/ollama) tienen sus propias condiciones. Revisa la licencia del modelo antes de redistribuirlo.
+[Free Dictionary API](https://dictionaryapi.dev/), [Datamuse](https://www.datamuse.com/api/) and [Ollama](https://github.com/ollama/ollama) have their own terms. Review model licensing before redistribution.
 
-El código propio todavía no declara una licencia de reutilización. Publicar el repositorio no concede automáticamente una licencia open source.
+The original code has no declared reuse license yet. A public repository does not automatically grant an open-source license.
